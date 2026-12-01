@@ -1,0 +1,27 @@
+### Control: a file inside the sandbox
+POST http://localhost:8080/api/files/read
+Authorization: Basic Ym9iOmJvYi1wYXNz
+Content-Type: application/json
+
+{ "path": "notes.txt" }
+
+### Attack 1: parent directory traversal
+POST http://localhost:8080/api/files/read
+Authorization: Basic Ym9iOmJvYi1wYXNz
+Content-Type: application/json
+
+{ "path": "../../../../../../../../../../etc/passwd" }
+
+### Attack 2: a symlink inside the sandbox that points outside (create it first, see README)
+POST http://localhost:8080/api/files/read
+Authorization: Basic Ym9iOmJvYi1wYXNz
+Content-Type: application/json
+
+{ "path": "link-to-passwd" }
+
+### Attack 3: a file that does not exist
+POST http://localhost:8080/api/files/read
+Authorization: Basic Ym9iOmJvYi1wYXNz
+Content-Type: application/json
+
+{ "path": "missing.txt" }

@@ -31,6 +31,26 @@
 - `01-llm`, `02-rag`, `03-memory`, `04-tools`, `05-mcp`, `06-actions`.
 - Each branch adds a `.http` attack file, a test class, and its section here.
 
+### 05-mcp: scoped local MCP server
+
+- Branch: `05-mcp`. Attack file: `http/05-mcp.http`.
+- A local stdio MCP server (Spring AI MCP) exposes one read-only tool, `read_file`, over `sandbox/files/` (synthetic files).
+- The app runs an MCP client that starts the server as a child process from the same jar.
+- Profiles: `vulnerable` or `secured` pick the guard. `mcp-server` runs the stdio server. `mcp-client` runs the REST app with the MCP client.
+- Vulnerable: concatenates the requested path onto the root. It also accepts any client.
+- Secured: resolves real paths and rejects anything outside the root, so `../`, absolute paths and symlinks pointing outside are denied. A missing file returns "not found". The server also checks a client token (`MCP_CLIENT_TOKEN`, set by the client when it starts the server) and refuses tools without it.
+  - Limit: stdio has no per-call login. The token proves the client that started the server, once at startup. It does not replace real authentication on a network transport.
+- Run end to end:
+  - `mvn package -DskipTests`
+  - `java -jar target/dont-trust-the-prompt-demo-0.0.1-SNAPSHOT.jar --spring.profiles.active=secured,mcp-client --copilot.server-guard=secured`
+  - Use `vulnerable` in both places to see the leak. Then send `http/05-mcp.http`.
+  - Symlink attack: `ln -s /etc/passwd sandbox/files/link-to-passwd` (git-ignored). Covered by a unit test. I did not send it over HTTP.
+- Expected on vulnerable: `../../etc/passwd` returns the real file. A missing file leaks a raw exception.
+- Expected on secured: both are refused with a short message.
+- Proof: `SandboxFileReaderTest` (traversal, sibling directory, symlink, non-existent file), `ReadFileToolAuthTest`, `ClientAuthenticatorTest`.
+  - Secured: `mvn test` passes.
+  - Vulnerable: `mvn test -Dtest='SandboxFileReaderTest,ReadFileToolAuthTest' -Dspring.profiles.active=vulnerable`. The four attack tests fail, and the missing-file case throws.
+
 ## Status
 
 - Branch `main`: security, audit, mock model, base layers. Built and tested.

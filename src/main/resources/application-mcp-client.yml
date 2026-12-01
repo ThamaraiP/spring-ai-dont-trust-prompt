@@ -1,0 +1,15 @@
+spring:
+  ai:
+    mcp:
+      client:
+        enabled: true
+        stdio:
+          connections:
+            files:
+              command: java
+              args:
+                - -jar
+                - target/dont-trust-the-prompt-demo-0.0.1-SNAPSHOT.jar
+                - --spring.profiles.active=mcp-server,${copilot.server-guard:secured}
+              env:
+                MCP_CLIENT_TOKEN: demo-token-4711

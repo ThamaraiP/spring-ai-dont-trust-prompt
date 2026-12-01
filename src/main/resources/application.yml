@@ -3,3 +3,14 @@ spring:
     name: dont-trust-the-prompt-demo
   profiles:
     default: secured
+  ai:
+    mcp:
+      server:
+        enabled: false
+      client:
+        enabled: false
+copilot:
+  mcp:
+    sandbox-root: sandbox/files
+    expected-token: demo-token-4711
+    client-token: ${MCP_CLIENT_TOKEN:}
