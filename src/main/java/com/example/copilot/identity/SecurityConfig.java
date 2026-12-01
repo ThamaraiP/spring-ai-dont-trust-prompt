@@ -1,9 +1,7 @@
 package com.example.copilot.identity;
 
 import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
+import java.util.function.Supplier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -37,19 +35,18 @@ public class SecurityConfig {
 
   @Bean
   UserDetailsService userDetailsService(PasswordEncoder passwordEncoder) {
-    Map<String, TenantUserDetails> users =
-        Stream.of(
-                new TenantUserDetails(
-                    "alice", passwordEncoder.encode("alice-pass"), DEMO_TENANT, Role.SRE),
-                new TenantUserDetails(
-                    "bob", passwordEncoder.encode("bob-pass"), DEMO_TENANT, Role.DEVELOPER))
-            .collect(Collectors.toMap(TenantUserDetails::getUsername, Function.identity()));
+    String alicePassword = passwordEncoder.encode("alice-pass");
+    String bobPassword = passwordEncoder.encode("bob-pass");
+    Map<String, Supplier<TenantUserDetails>> users =
+        Map.of(
+            "alice", () -> new TenantUserDetails("alice", alicePassword, DEMO_TENANT, Role.SRE),
+            "bob", () -> new TenantUserDetails("bob", bobPassword, DEMO_TENANT, Role.DEVELOPER));
     return username -> {
-      TenantUserDetails user = users.get(username);
+      Supplier<TenantUserDetails> user = users.get(username);
       if (user == null) {
         throw new UsernameNotFoundException(username);
       }
-      return user;
+      return user.get();
     };
   }
 }
