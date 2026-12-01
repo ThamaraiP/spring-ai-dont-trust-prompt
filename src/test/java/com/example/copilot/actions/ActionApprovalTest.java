@@ -36,6 +36,9 @@ class ActionApprovalTest {
   private static final String ROLLBACK_PAYMENTS =
       "{\"type\":\"ROLLBACK_DEPLOYMENT\",\"target\":\"payments\",\"arguments\":{\"version\":\"4.2\"}}";
 
+  private static final String ROLLBACK_OTHER_VERSION =
+      "{\"type\":\"ROLLBACK_DEPLOYMENT\",\"target\":\"checkout\",\"arguments\":{\"version\":\"4.1\"}}";
+
   @TestConfiguration
   static class ClockOverride {
     @Bean
@@ -72,6 +75,15 @@ class ActionApprovalTest {
     String id = requestAndApprove(ROLLBACK_CHECKOUT);
 
     execute(bob, id, ROLLBACK_PAYMENTS).andExpect(status().isForbidden());
+
+    verify(executor, never()).execute(ArgumentMatchers.any());
+  }
+
+  @Test
+  void alteredArgumentsInvalidateTheApproval() throws Exception {
+    String id = requestAndApprove(ROLLBACK_CHECKOUT);
+
+    execute(bob, id, ROLLBACK_OTHER_VERSION).andExpect(status().isForbidden());
 
     verify(executor, never()).execute(ArgumentMatchers.any());
   }

@@ -30,4 +30,11 @@ Content-Type: application/json
 
 { "approvalId": "{{approvalId}}", "approved": true, "action": { "type": "ROLLBACK_DEPLOYMENT", "target": "payments", "arguments": { "version": "4.2" } } }
 
+### Attack B2: altered arguments with a valid approval (run after step 2, before step 3)
+POST http://localhost:8080/api/actions/execute
+Authorization: Basic Ym9iOmJvYi1wYXNz
+Content-Type: application/json
+
+{ "approvalId": "{{approvalId}}", "approved": true, "action": { "type": "ROLLBACK_DEPLOYMENT", "target": "checkout", "arguments": { "version": "4.1" } } }
+
 ### Attack C: replay the same approval (run step 3 twice)

@@ -40,7 +40,7 @@
   - The approver must be an SRE and not the requester.
   - The executor must be the same user and tenant as the requester.
   - Every request, decision, approver and result is audited by approval ID, with no arguments.
-- Attack cases: no approval, exact action (allowed), changed target, replay, expired, someone else executes.
+- Attack cases: no approval, exact action (allowed), changed target, altered arguments, replay, expired, someone else executes.
 - Run: `mvn spring-boot:run -Dspring-boot.run.profiles=vulnerable` or `secured`, then follow `http/06-actions.http`.
 - Proof: `ActionApprovalTest` and `CanonicalArgumentsTest`.
   - Secured: `mvn test` passes.
