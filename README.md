@@ -23,6 +23,7 @@ Companion code for the JavaFest 2026 talk **"Don't Trust the Prompt: Secure AI w
 - [Testing](#testing)
 - [Limitations](#limitations)
 - [Contributing](#contributing)
+- [License](#license)
 - [Author](#author)
 
 ## About
@@ -162,6 +163,10 @@ mvn test
 
 - This repository supports a conference talk. Issues and suggestions are welcome.
 - Run `JAVA_HOME=<jdk21> mvn spotless:apply` before you commit.
+
+## License
+
+- MIT. See [LICENSE](LICENSE).
 
 ## Author
 
