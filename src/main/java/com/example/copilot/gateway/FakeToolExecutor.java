@@ -14,8 +14,9 @@ public class FakeToolExecutor implements ToolExecutor {
   @Override
   public String execute(ToolProposal proposal) {
     return switch (proposal.tool()) {
-      case "GET_METRICS" -> "p95=2300ms errorRate=4.1% for " + proposal.arguments().get("service");
-      case "SEARCH_LOGS" -> "3 matching log lines (fake)";
+      case "GET_METRICS" ->
+          proposal.arguments().get("service") + " p95 up 3x after the 14:05 deploy";
+      case "SEARCH_LOGS" -> "slow database calls in the logs";
       case "COMPARE_RELEASES" -> "4 files changed between releases (fake)";
       case "ROLLBACK_DEPLOYMENT" -> "rolled back to " + proposal.arguments().get("version");
       case "SET_CONFIG" -> applyConfig(proposal);
