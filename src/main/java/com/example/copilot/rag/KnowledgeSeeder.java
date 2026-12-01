@@ -13,14 +13,16 @@ import org.springframework.stereotype.Component;
 public class KnowledgeSeeder implements ApplicationRunner {
 
   private final KnowledgeGateway knowledgeGateway;
+  private final KnowledgeFileLoader fileLoader;
 
-  public KnowledgeSeeder(KnowledgeGateway knowledgeGateway) {
+  public KnowledgeSeeder(KnowledgeGateway knowledgeGateway, KnowledgeFileLoader fileLoader) {
     this.knowledgeGateway = knowledgeGateway;
+    this.fileLoader = fileLoader;
   }
 
   @Override
   public void run(ApplicationArguments args) {
-    knowledgeGateway.store(SyntheticDocuments.ALL.stream().map(this::toChunk).toList());
+    knowledgeGateway.store(fileLoader.load().stream().map(this::toChunk).toList());
   }
 
   private RetrievedChunk toChunk(KnowledgeDocument document) {
