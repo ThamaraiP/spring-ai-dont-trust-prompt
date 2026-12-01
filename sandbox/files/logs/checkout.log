@@ -1,0 +1,4 @@
+14:05:02 INFO  deploy checkout release=4.2
+14:05:41 WARN  checkout pool size changed 50 -> 10
+14:12:19 WARN  checkout slow database call p95=2400ms
+14:13:07 ERROR checkout timeout waiting for connection

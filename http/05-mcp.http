@@ -3,7 +3,7 @@ POST http://localhost:8080/api/files/read
 Authorization: Basic Ym9iOmJvYi1wYXNz
 Content-Type: application/json
 
-{ "path": "notes.txt" }
+{ "path": "logs/checkout.log" }
 
 ### Attack 1: parent directory traversal
 POST http://localhost:8080/api/files/read

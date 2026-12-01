@@ -29,6 +29,14 @@ class SandboxFileReaderTest {
   }
 
   @Test
+  void readsANestedFileInsideTheSandbox() {
+    FileReadResult result = reader.read("logs/checkout.log");
+
+    assertThat(result.ok()).isTrue();
+    assertThat(result.content()).isEqualTo("synthetic checkout log");
+  }
+
+  @Test
   void rejectsParentDirectoryTraversal() {
     FileReadResult result = reader.read(MANY_PARENTS + "etc/passwd");
 

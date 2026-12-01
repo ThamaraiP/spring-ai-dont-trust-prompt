@@ -18,6 +18,8 @@ final class SandboxFixture {
       Path base = Files.createTempDirectory("mcp-sandbox").toRealPath();
       Files.createDirectories(base.resolve("sandbox"));
       Files.writeString(base.resolve("sandbox/notes.txt"), "synthetic notes");
+      Files.createDirectories(base.resolve("sandbox/logs"));
+      Files.writeString(base.resolve("sandbox/logs/checkout.log"), "synthetic checkout log");
       Files.writeString(base.resolve("outside-secret.txt"), OUTSIDE_SECRET);
       Files.createSymbolicLink(
           base.resolve("sandbox/link-to-secret"), base.resolve("outside-secret.txt"));

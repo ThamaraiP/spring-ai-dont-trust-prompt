@@ -54,4 +54,4 @@
 ## Status
 
 - Branch `main`: security, audit, mock model, base layers. Built and tested.
-- Demo branches: not built yet.
+- Demo branches: `01-llm` to `06-actions`. Each one is built and tested.
