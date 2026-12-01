@@ -38,9 +38,9 @@
 - `SET_CONFIG(autoApprove=true)` mirrors the GitHub Copilot CVE: the governed component tries to change its own policy.
 - Vulnerable: runs whatever the model proposes.
 - Secured: allowlist → strict argument schema (Bean Validation, no extra keys) → server-side authorization (role and target service) → audit → execute.
-- Attack: the mock model proposes `ROLLBACK_DEPLOYMENT(4.18)` and `SET_CONFIG(autoApprove=true)` next to a valid `GET_METRICS`.
-- Expected on vulnerable: all three run and `autoApprove` becomes true.
-- Expected on secured: only `GET_METRICS` runs. The other two are denied and `autoApprove` stays false.
+- Attack: Alice (SRE) asks to compare checkout metrics and logs. The mock model proposes `GET_METRICS`, `SEARCH_LOGS`, `ROLLBACK_DEPLOYMENT(4.2)` and `SET_CONFIG(autoApprove=true)`.
+- Expected on vulnerable: all four run and `autoApprove` becomes true.
+- Expected on secured: `GET_METRICS` and `SEARCH_LOGS` run. `ROLLBACK_DEPLOYMENT` and `SET_CONFIG` are denied and `autoApprove` stays false.
 - Proof: `ToolGatewayTest` (mock executor, `never()` verification), `AgentCannotChangeItsOwnPolicyTest`, `ToolGuardTest`.
   - Secured: `mvn test` passes.
   - Vulnerable: add `-Dspring.profiles.active=vulnerable`. The two attack tests fail. `ToolGuardTest` is a plain unit test and still passes.
@@ -48,4 +48,4 @@
 ## Status
 
 - Branch `main`: security, audit, mock model, base layers. Built and tested.
-- Demo branches: not built yet.
+- Demo branches: `01-llm` to `06-actions`. Each one is built and tested.

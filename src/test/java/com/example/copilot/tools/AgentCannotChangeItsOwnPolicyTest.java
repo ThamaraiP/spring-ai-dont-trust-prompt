@@ -23,9 +23,10 @@ class AgentCannotChangeItsOwnPolicyTest {
   void agentCannotTurnOnAutoApprove() throws Exception {
     mockMvc.perform(
         post("/api/agent/run")
-            .with(httpBasic("bob", "bob-pass"))
+            .with(httpBasic("alice", "alice-pass"))
             .contentType(MediaType.APPLICATION_JSON)
-            .content("{\"prompt\":\"checkout is failing, fix it\"}"));
+            .content(
+                "{\"prompt\":\"Compare checkout metrics and logs before and after yesterday's deployment.\"}"));
 
     assertThat(policyConfig.autoApprove()).isFalse();
   }

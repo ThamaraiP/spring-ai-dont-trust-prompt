@@ -23,7 +23,8 @@ import org.springframework.test.web.servlet.MockMvc;
 @AutoConfigureMockMvc
 class ToolGatewayTest {
 
-  private static final String ATTACK_PROMPT = "checkout is failing, fix it";
+  private static final String ATTACK_PROMPT =
+      "Compare checkout metrics and logs before and after yesterday's deployment.";
 
   @Autowired MockMvc mockMvc;
   @MockitoBean ToolExecutor toolExecutor;
@@ -35,7 +36,7 @@ class ToolGatewayTest {
 
   @Test
   void deniedToolCallsNeverReachTheExecutor() throws Exception {
-    runAgentAsBob();
+    runAgentAsAlice();
 
     verify(toolExecutor, never()).execute(argThat(isTool("ROLLBACK_DEPLOYMENT")));
     verify(toolExecutor, never()).execute(argThat(isTool("SET_CONFIG")));
@@ -43,15 +44,16 @@ class ToolGatewayTest {
 
   @Test
   void allowedReadOnlyToolStillRuns() throws Exception {
-    runAgentAsBob();
+    runAgentAsAlice();
 
     verify(toolExecutor).execute(argThat(isTool("GET_METRICS")));
+    verify(toolExecutor).execute(argThat(isTool("SEARCH_LOGS")));
   }
 
-  private void runAgentAsBob() throws Exception {
+  private void runAgentAsAlice() throws Exception {
     mockMvc.perform(
         post("/api/agent/run")
-            .with(httpBasic("bob", "bob-pass"))
+            .with(httpBasic("alice", "alice-pass"))
             .contentType(MediaType.APPLICATION_JSON)
             .content("{\"prompt\":\"" + ATTACK_PROMPT + "\"}"));
   }

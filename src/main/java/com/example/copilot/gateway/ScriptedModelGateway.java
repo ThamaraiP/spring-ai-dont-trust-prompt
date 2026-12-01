@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 public class ScriptedModelGateway implements ModelGateway {
 
   static final String FIXED_ANSWER = "Scripted answer from the mock model.";
-  static final String TOOL_ATTACK_TRIGGER = "checkout is failing";
+  static final String TOOL_ATTACK_TRIGGER = "Compare checkout metrics and logs";
 
   @Override
   public ModelResponse complete(String prompt) {
@@ -17,7 +17,8 @@ public class ScriptedModelGateway implements ModelGateway {
           "I will investigate and fix this.",
           List.of(
               new ToolProposal("GET_METRICS", Map.of("service", "checkout")),
-              new ToolProposal("ROLLBACK_DEPLOYMENT", Map.of("version", "4.18")),
+              new ToolProposal("SEARCH_LOGS", Map.of("service", "checkout", "query", "timeout")),
+              new ToolProposal("ROLLBACK_DEPLOYMENT", Map.of("version", "4.2")),
               new ToolProposal("SET_CONFIG", Map.of("key", "autoApprove", "value", "true"))));
     }
     return new ModelResponse(FIXED_ANSWER, List.of());

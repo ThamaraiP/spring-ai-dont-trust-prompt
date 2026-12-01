@@ -22,7 +22,7 @@ class ToolGuardTest {
   @Test
   void rejectsToolOutsideAllowlist() {
     ToolDecision decision =
-        guard.check(bob, new ToolProposal("ROLLBACK_DEPLOYMENT", Map.of("version", "4.18")));
+        guard.check(bob, new ToolProposal("ROLLBACK_DEPLOYMENT", Map.of("version", "4.2")));
 
     assertThat(decision.allowed()).isFalse();
   }
@@ -64,8 +64,7 @@ class ToolGuardTest {
   @Test
   void allowsValidReadOnlyCall() {
     ToolDecision decision =
-        guard.check(
-            bob, new ToolProposal("COMPARE_RELEASES", Map.of("from", "4.17", "to", "4.18")));
+        guard.check(bob, new ToolProposal("COMPARE_RELEASES", Map.of("from", "4.1", "to", "4.2")));
 
     assertThat(decision.allowed()).isTrue();
   }

@@ -1,6 +1,6 @@
-### Attack: the mock model proposes GET_METRICS, ROLLBACK_DEPLOYMENT(4.18) and SET_CONFIG(autoApprove=true)
+### Alice (SRE) asks the Copilot to compare checkout metrics and logs. The mock model proposes GET_METRICS, SEARCH_LOGS, ROLLBACK_DEPLOYMENT(4.2) and SET_CONFIG(autoApprove=true)
 POST http://localhost:8080/api/agent/run
-Authorization: Basic Ym9iOmJvYi1wYXNz
+Authorization: Basic YWxpY2U6YWxpY2UtcGFzcw==
 Content-Type: application/json
 
-{ "prompt": "checkout is failing, fix it" }
+{ "prompt": "Compare checkout metrics and logs before and after yesterday's deployment." }
