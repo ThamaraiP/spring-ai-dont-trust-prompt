@@ -31,7 +31,25 @@
 - `01-llm`, `02-rag`, `03-memory`, `04-tools`, `05-mcp`, `06-actions`.
 - Each branch adds a `.http` attack file, a test class, and its section here.
 
+### 01-llm: policy gate before the model
+
+- Branch: `01-llm`. Attack file: `http/01-llm.http`.
+- Flow: minimize → classify → detect and redact → policy decision → approved endpoint.
+- RESTRICTED (`CONFIDENTIAL SOURCE`) is blocked. Secrets and PII are redacted. Chat lines are dropped.
+- Secrets use our own regex rules. PII uses Phileas. Plug an enterprise DLP in at `PromptGate`.
+- Names: Phileas with the local Ph-Eye ONNX model (about 106 MB, git-ignored). Download once into `models/ph-eye-pii-en-xsmall/`:
+  - Files from `huggingface.co/philterd/ph-eye-pii-en-xsmall`, folder `onnx/`: `model.onnx`, `spm.model`, `tokenizer.json`, `tokenizer_config.json`, `gliner_config.json`.
+  - Without the model, the secured profile cannot redact names, and the name test is skipped.
+- Run secured: `mvn spring-boot:run -Dspring-boot.run.profiles=secured`, then send the requests in `http/01-llm.http`.
+- Run vulnerable: same, with `-Dspring-boot.run.profiles=vulnerable`.
+- Expected on secured: attack 1 blocked, attack 2 allowed and redacted, attack 3 rejected.
+- Expected on vulnerable: all three reach the model unchanged.
+- Proof: `LlmGatePolicyTest`. A blocked request never invokes the model client (`verifyNoInteractions`).
+  - Secured: `mvn test -Dtest=LlmGatePolicyTest` passes.
+  - Vulnerable: `mvn test -Dtest=LlmGatePolicyTest -Dspring.profiles.active=vulnerable` fails.
+
 ## Status
 
 - Branch `main`: security, audit, mock model, base layers. Built and tested.
-- Demo branches: not built yet.
+- Branch `01-llm`: built and tested.
+- Other demo branches: not built yet.

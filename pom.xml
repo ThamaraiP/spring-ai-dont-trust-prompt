@@ -19,6 +19,8 @@
   <properties>
     <java.version>25</java.version>
     <spring-ai.version>2.1.0</spring-ai.version>
+    <phileas.version>4.5.0</phileas.version>
+    <phileas-pheye-onnx.version>1.1.0</phileas-pheye-onnx.version>
   </properties>
 
   <dependencyManagement>
@@ -45,6 +47,17 @@
     <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+
+    <dependency>
+      <groupId>ai.philterd</groupId>
+      <artifactId>phileas</artifactId>
+      <version>${phileas.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>ai.philterd</groupId>
+      <artifactId>phileas-pheye-onnx</artifactId>
+      <version>${phileas-pheye-onnx.version}</version>
     </dependency>
 
     <dependency>

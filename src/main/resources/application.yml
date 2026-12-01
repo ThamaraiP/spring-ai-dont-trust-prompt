@@ -3,3 +3,8 @@ spring:
     name: dont-trust-the-prompt-demo
   profiles:
     default: secured
+copilot:
+  pheye:
+    model-path: models/ph-eye-pii-en-xsmall
+  llm:
+    approved-endpoints: local-mock
