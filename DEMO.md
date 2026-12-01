@@ -27,11 +27,12 @@ Step-by-step guide to run the six demos in talk order.
 
 - Branch: `git checkout 01-llm`
 - Request: attack 1, a paste with confidential source, a customer name and an API key.
-- Vulnerable result: `blocked: false`, `findings: []`. The paste reaches the model unchanged.
-  - The mock returns a fixed answer, so the response does not show the leak. Say so, and use the test as proof.
-- Secured result: `blocked: true`, reason `restricted data cannot leave the gate`, findings `RESTRICTED`.
+- Vulnerable result: `blocked: false`, `findings: []`.
+  - The mock returns a fixed answer, so the response does not show the leak. Show the app terminal instead.
+  - The log line `model received: ...` shows the confidential source, the customer name and the API key reaching the model.
+- Secured result: `blocked: true`, reason `restricted data cannot leave the gate`, findings `RESTRICTED`. No `model received` log line appears, because the model is never called.
 - Request: attack 2, the same paste without the confidential marker.
-  - Secured result: allowed, findings `INTERNAL, PII, SECRET`. The secret and the name are redacted and the lunch chat is dropped.
+  - Secured result: allowed, findings `INTERNAL, PII, SECRET`. The log line shows `Customer {{{REDACTED-name}}}` and `API key: [REDACTED-SECRET]`, and the lunch chat is dropped.
 - Request: attack 3, the caller sends `endpoint: public-cloud-llm`.
   - Secured result: the field is ignored. The endpoint comes from server config.
 - Open: `PromptGate`, then `PolicyEngine`.
