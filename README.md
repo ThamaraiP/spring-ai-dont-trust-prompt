@@ -42,9 +42,10 @@
   - Without the model, the secured profile cannot redact names, and the name test is skipped.
 - Run secured: `mvn spring-boot:run -Dspring-boot.run.profiles=secured`, then send the requests in `http/01-llm.http`.
 - Run vulnerable: same, with `-Dspring-boot.run.profiles=vulnerable`.
-- Expected on secured: attack 1 blocked, attack 2 allowed and redacted, attack 3 rejected.
+- The endpoint comes from server config (`copilot.llm.endpoint`), never from the request. An `endpoint` field in the body is ignored.
+- Expected on secured: attack 1 blocked, attack 2 allowed and redacted, attack 3 allowed and redacted (the endpoint choice is ignored).
 - Expected on vulnerable: all three reach the model unchanged.
-- Proof: `LlmGatePolicyTest`. A blocked request never invokes the model client (`verifyNoInteractions`).
+- Proof: `LlmGatePolicyTest` and `UnapprovedEndpointTest`. A blocked request never invokes the model client (`verifyNoInteractions`). A configured endpoint that is not approved is blocked.
   - Secured: `mvn test -Dtest=LlmGatePolicyTest` passes.
   - Vulnerable: `mvn test -Dtest=LlmGatePolicyTest -Dspring.profiles.active=vulnerable` fails.
 
@@ -52,4 +53,4 @@
 
 - Branch `main`: security, audit, mock model, base layers. Built and tested.
 - Branch `01-llm`: built and tested.
-- Other demo branches: not built yet.
+- Other demo branches: `02-rag` to `06-actions`. Each one is built and tested.

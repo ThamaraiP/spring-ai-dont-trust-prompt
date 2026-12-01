@@ -7,4 +7,5 @@ copilot:
   pheye:
     model-path: models/ph-eye-pii-en-xsmall
   llm:
+    endpoint: local-mock
     approved-endpoints: local-mock

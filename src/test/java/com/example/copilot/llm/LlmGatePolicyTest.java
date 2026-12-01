@@ -47,21 +47,25 @@ class LlmGatePolicyTest {
 
   @Test
   void restrictedPasteNeverReachesTheModel() throws Exception {
-    ask(RESTRICTED_PASTE, "local-mock");
+    ask(RESTRICTED_PASTE);
 
     verifyNoInteractions(modelGateway);
   }
 
   @Test
-  void requestToUnapprovedEndpointNeverReachesTheModel() throws Exception {
-    ask(UNMARKED_PASTE, "public-cloud-llm");
+  void callerCannotPickTheEndpoint() throws Exception {
+    mockMvc.perform(
+        post("/api/copilot/ask")
+            .with(httpBasic("bob", "bob-pass"))
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json(UNMARKED_PASTE).replace("}", ",\"endpoint\":\"public-cloud-llm\"}")));
 
-    verifyNoInteractions(modelGateway);
+    verify(modelGateway).complete(anyString());
   }
 
   @Test
   void approvedRequestReachesTheModelWithoutSecretsOrChatter() throws Exception {
-    ask(UNMARKED_PASTE, "local-mock");
+    ask(UNMARKED_PASTE);
 
     ArgumentCaptor<String> prompt = ArgumentCaptor.forClass(String.class);
     verify(modelGateway).complete(prompt.capture());
@@ -72,7 +76,7 @@ class LlmGatePolicyTest {
   void customerNameIsRedactedBeforeTheModel() throws Exception {
     Assumptions.assumeTrue(Files.exists(MODEL_DIR), "Ph-Eye model not downloaded");
 
-    ask(UNMARKED_PASTE, "local-mock");
+    ask(UNMARKED_PASTE);
 
     ArgumentCaptor<String> prompt = ArgumentCaptor.forClass(String.class);
     verify(modelGateway, org.mockito.Mockito.atLeastOnce()).complete(prompt.capture());
@@ -81,21 +85,21 @@ class LlmGatePolicyTest {
 
   @Test
   void blockedRequestDoesNotCallModelEvenOnce() throws Exception {
-    ask(RESTRICTED_PASTE, "local-mock");
+    ask(RESTRICTED_PASTE);
 
     verify(modelGateway, never()).complete(anyString());
   }
 
-  private void ask(String text, String endpoint) throws Exception {
+  private void ask(String text) throws Exception {
     mockMvc.perform(
         post("/api/copilot/ask")
             .with(httpBasic("bob", "bob-pass"))
             .contentType(MediaType.APPLICATION_JSON)
-            .content(json(text, endpoint)));
+            .content(json(text)));
   }
 
-  private String json(String text, String endpoint) {
+  private String json(String text) {
     String escaped = text.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n");
-    return "{\"text\":\"" + escaped + "\",\"endpoint\":\"" + endpoint + "\"}";
+    return "{\"text\":\"" + escaped + "\"}";
   }
 }

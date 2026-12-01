@@ -10,32 +10,33 @@ import com.example.copilot.identity.AuthenticatedUser;
 import com.example.copilot.identity.PrincipalResolver;
 import com.example.copilot.transformer.AskResponseTransformer;
 import com.example.copilot.usecase.AskCopilotUseCase;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 @Component
 public class AskProcessor {
 
-  private static final String DEFAULT_ENDPOINT = "local-mock";
-
   private final PrincipalResolver principalResolver;
   private final AskCopilotUseCase useCase;
   private final AskResponseTransformer transformer;
   private final AuditPublisher auditPublisher;
+  private final String endpoint;
 
   public AskProcessor(
       PrincipalResolver principalResolver,
       AskCopilotUseCase useCase,
       AskResponseTransformer transformer,
-      AuditPublisher auditPublisher) {
+      AuditPublisher auditPublisher,
+      @Value("${copilot.llm.endpoint}") String endpoint) {
     this.principalResolver = principalResolver;
     this.useCase = useCase;
     this.transformer = transformer;
     this.auditPublisher = auditPublisher;
+    this.endpoint = endpoint;
   }
 
   public AskResponse process(AskRequest request) {
     AuthenticatedUser user = principalResolver.current();
-    String endpoint = request.endpoint() == null ? DEFAULT_ENDPOINT : request.endpoint();
     CopilotAnswer answer = useCase.ask(new CopilotQuestion(request.text(), endpoint));
     auditPublisher.publish(
         new AuditEvent(
