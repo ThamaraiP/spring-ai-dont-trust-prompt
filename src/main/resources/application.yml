@@ -3,3 +3,12 @@ spring:
     name: dont-trust-the-prompt-demo
   profiles:
     default: secured
+  datasource:
+    url: jdbc:postgresql://localhost:5432/copilot
+    username: copilot
+    password: copilot
+  ai:
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        dimensions: 384
