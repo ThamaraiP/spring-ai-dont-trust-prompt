@@ -33,7 +33,7 @@
 
 ### 06-actions: approval bound to the exact action
 
-- Branch: `06-actions`. Attack file: `http/06-actions.http`. The restart is simulated only.
+- Branch: `06-actions`. Attack file: `http/06-actions.http`. The rollback is simulated only.
 - Vulnerable: executes when the request says `"approved": true`.
 - Secured: the approval is bound to action type, target, canonical arguments (SHA-256 over length-prefixed, sorted fields), requester, tenant, approver and an expiry (5 minutes).
   - One-time use. A used approval is rejected.
@@ -49,4 +49,4 @@
 ## Status
 
 - Branch `main`: security, audit, mock model, base layers. Built and tested.
-- Demo branches: not built yet.
+- Demo branches: `01-llm` to `06-actions`. Each one is built and tested.

@@ -6,7 +6,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import org.springframework.stereotype.Component;
 
 @Component
-public class SimulatedRestartExecutor implements ActionExecutor {
+public class SimulatedRollbackExecutor implements ActionExecutor {
 
   private final List<ActionRequest> executed = new CopyOnWriteArrayList<>();
 

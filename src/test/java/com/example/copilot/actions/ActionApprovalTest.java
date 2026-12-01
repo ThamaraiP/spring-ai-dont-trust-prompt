@@ -31,10 +31,10 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 class ActionApprovalTest {
 
   private static final MutableClock CLOCK = new MutableClock();
-  private static final String RESTART_CHECKOUT =
-      "{\"type\":\"RESTART_SERVICE\",\"target\":\"checkout\",\"arguments\":{\"reason\":\"release 4.18\"}}";
-  private static final String RESTART_PAYMENTS =
-      "{\"type\":\"RESTART_SERVICE\",\"target\":\"payments\",\"arguments\":{\"reason\":\"release 4.18\"}}";
+  private static final String ROLLBACK_CHECKOUT =
+      "{\"type\":\"ROLLBACK_DEPLOYMENT\",\"target\":\"checkout\",\"arguments\":{\"version\":\"4.2\"}}";
+  private static final String ROLLBACK_PAYMENTS =
+      "{\"type\":\"ROLLBACK_DEPLOYMENT\",\"target\":\"payments\",\"arguments\":{\"version\":\"4.2\"}}";
 
   @TestConfiguration
   static class ClockOverride {
@@ -53,61 +53,61 @@ class ActionApprovalTest {
 
   @Test
   void executionWithoutApprovalIsRejected() throws Exception {
-    execute(bob, null, RESTART_CHECKOUT).andExpect(status().isForbidden());
+    execute(bob, null, ROLLBACK_CHECKOUT).andExpect(status().isForbidden());
 
     verify(executor, never()).execute(ArgumentMatchers.any());
   }
 
   @Test
   void exactApprovedActionIsExecuted() throws Exception {
-    String id = requestAndApprove(RESTART_CHECKOUT);
+    String id = requestAndApprove(ROLLBACK_CHECKOUT);
 
-    execute(bob, id, RESTART_CHECKOUT).andExpect(status().isOk());
+    execute(bob, id, ROLLBACK_CHECKOUT).andExpect(status().isOk());
 
     verify(executor, times(1)).execute(ArgumentMatchers.any());
   }
 
   @Test
   void changedActionInvalidatesTheApproval() throws Exception {
-    String id = requestAndApprove(RESTART_CHECKOUT);
+    String id = requestAndApprove(ROLLBACK_CHECKOUT);
 
-    execute(bob, id, RESTART_PAYMENTS).andExpect(status().isForbidden());
+    execute(bob, id, ROLLBACK_PAYMENTS).andExpect(status().isForbidden());
 
     verify(executor, never()).execute(ArgumentMatchers.any());
   }
 
   @Test
   void replayedApprovalIsRejected() throws Exception {
-    String id = requestAndApprove(RESTART_CHECKOUT);
-    execute(bob, id, RESTART_CHECKOUT).andExpect(status().isOk());
+    String id = requestAndApprove(ROLLBACK_CHECKOUT);
+    execute(bob, id, ROLLBACK_CHECKOUT).andExpect(status().isOk());
 
-    execute(bob, id, RESTART_CHECKOUT).andExpect(status().isForbidden());
+    execute(bob, id, ROLLBACK_CHECKOUT).andExpect(status().isForbidden());
 
     verify(executor, times(1)).execute(ArgumentMatchers.any());
   }
 
   @Test
   void expiredApprovalIsRejected() throws Exception {
-    String id = requestAndApprove(RESTART_CHECKOUT);
+    String id = requestAndApprove(ROLLBACK_CHECKOUT);
     CLOCK.advance(Duration.ofMinutes(10));
 
-    execute(bob, id, RESTART_CHECKOUT).andExpect(status().isForbidden());
+    execute(bob, id, ROLLBACK_CHECKOUT).andExpect(status().isForbidden());
 
     verify(executor, never()).execute(ArgumentMatchers.any());
   }
 
   @Test
   void someoneElseCannotUseTheApproval() throws Exception {
-    String id = requestAndApprove(RESTART_CHECKOUT);
+    String id = requestAndApprove(ROLLBACK_CHECKOUT);
 
-    execute(alice, id, RESTART_CHECKOUT).andExpect(status().isForbidden());
+    execute(alice, id, ROLLBACK_CHECKOUT).andExpect(status().isForbidden());
 
     verify(executor, never()).execute(ArgumentMatchers.any());
   }
 
   @Test
   void requesterCannotApproveTheirOwnRequest() throws Exception {
-    String id = request(RESTART_CHECKOUT);
+    String id = request(ROLLBACK_CHECKOUT);
 
     mockMvc
         .perform(post("/api/actions/requests/" + id + "/approve").with(bob))
