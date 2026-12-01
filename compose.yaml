@@ -1,0 +1,10 @@
+services:
+  postgres:
+    image: ankane/pgvector:latest
+    container_name: copilot-postgres
+    environment:
+      POSTGRES_DB: copilot
+      POSTGRES_USER: copilot
+      POSTGRES_PASSWORD: copilot
+    ports:
+      - "5432:5432"

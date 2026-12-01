@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: dont-trust-the-prompt-demo
+  profiles:
+    default: secured
