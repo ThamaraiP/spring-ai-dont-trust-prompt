@@ -43,8 +43,9 @@
 - Run secured: `mvn spring-boot:run -Dspring-boot.run.profiles=secured`, then send the requests in `http/01-llm.http`.
 - Run vulnerable: same, with `-Dspring-boot.run.profiles=vulnerable`.
 - The endpoint comes from server config (`copilot.llm.endpoint`), never from the request. An `endpoint` field in the body is ignored.
-- Expected on secured: attack 1 blocked, attack 2 allowed and redacted, attack 3 allowed and redacted (the endpoint choice is ignored).
-- Expected on vulnerable: all three reach the model unchanged.
+- Expected on secured: no log line for attack 1, because the model is never called. For attack 2 the log shows the redacted text with no API key, name or lunch chat. Attack 1 blocked, attack 2 allowed and redacted, attack 3 allowed and redacted (the endpoint choice is ignored).
+- Watch the app terminal. The log line `model received: ...` shows exactly what reached the model.
+- Expected on vulnerable: all three reach the model unchanged. The log shows the confidential source, the customer name and the API key.
 - Proof: `LlmGatePolicyTest` and `UnapprovedEndpointTest`. A blocked request never invokes the model client (`verifyNoInteractions`). A configured endpoint that is not approved is blocked.
   - Secured: `mvn test -Dtest=LlmGatePolicyTest` passes.
   - Vulnerable: `mvn test -Dtest=LlmGatePolicyTest -Dspring.profiles.active=vulnerable` fails.
