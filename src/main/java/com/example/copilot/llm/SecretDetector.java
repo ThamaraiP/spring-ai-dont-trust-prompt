@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class SecretDetector {
 
-  static final String PLACEHOLDER = "[REDACTED-SECRET]";
+  static final String PLACEHOLDER = "[SECRET]";
 
   private static final List<Pattern> PATTERNS =
       List.of(

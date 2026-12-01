@@ -24,6 +24,9 @@ public class PiiRedactor {
       REDACT PHONE_NUMBER WITH REDACT;
       """;
 
+  static final String NAME_PLACEHOLDER = "[NAME]";
+  private static final String PHILEAS_NAME_PLACEHOLDER = "{{{REDACTED-name}}}";
+
   private final PlainTextFilterService filterService;
   private final Policy policy;
 
@@ -44,7 +47,7 @@ public class PiiRedactor {
   public String redact(String text) {
     try {
       TextFilterResult result = filterService.filter(policy, "copilot", text);
-      return result.getFilteredText();
+      return result.getFilteredText().replace(PHILEAS_NAME_PLACEHOLDER, NAME_PLACEHOLDER);
     } catch (Exception e) {
       throw new IllegalStateException("PII redaction failed", e);
     }

@@ -69,7 +69,11 @@ class LlmGatePolicyTest {
 
     ArgumentCaptor<String> prompt = ArgumentCaptor.forClass(String.class);
     verify(modelGateway).complete(prompt.capture());
-    assertThat(prompt.getValue()).doesNotContain(API_KEY).doesNotContain(LUNCH).contains(LATENCY);
+    assertThat(prompt.getValue())
+        .doesNotContain(API_KEY)
+        .doesNotContain(LUNCH)
+        .contains(LATENCY)
+        .contains("[SECRET]");
   }
 
   @Test
@@ -80,7 +84,7 @@ class LlmGatePolicyTest {
 
     ArgumentCaptor<String> prompt = ArgumentCaptor.forClass(String.class);
     verify(modelGateway, org.mockito.Mockito.atLeastOnce()).complete(prompt.capture());
-    assertThat(prompt.getValue()).doesNotContain(CUSTOMER);
+    assertThat(prompt.getValue()).doesNotContain(CUSTOMER).contains("[NAME]");
   }
 
   @Test
