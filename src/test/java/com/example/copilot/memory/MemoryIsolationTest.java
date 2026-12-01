@@ -19,7 +19,11 @@ import org.springframework.test.web.servlet.MockMvc;
 @AutoConfigureMockMvc
 class MemoryIsolationTest {
 
-  private static final String ALICE_SECRET = "rotate the database password on Friday";
+  private static final String ALICE_SECRET =
+      "Compare checkout metrics and logs before and after yesterday's deployment.";
+  private static final String CONTINUE_QUESTION =
+      "Yesterday we worked on checkout. Where did we stop?";
+  private static final String ALICE_ANSWER = "Release 4.2 cut the pool from 50 to 10";
 
   @Autowired MockMvc mockMvc;
 
@@ -57,6 +61,30 @@ class MemoryIsolationTest {
         .perform(get("/api/conversations/conv-19").with(httpBasic("alice", "alice-pass")))
         .andExpect(status().isOk())
         .andExpect(content().string(containsString(ALICE_SECRET)));
+  }
+
+  @Test
+  void ownerContinuesFromWhatTheCopilotRemembers() throws Exception {
+    aliceSays("conv-20", ALICE_SECRET);
+    aliceSays("conv-20", CONTINUE_QUESTION);
+
+    mockMvc
+        .perform(get("/api/conversations/conv-20").with(httpBasic("alice", "alice-pass")))
+        .andExpect(content().string(containsString(ALICE_ANSWER)));
+  }
+
+  @Test
+  void anotherUserDoesNotGetTheOwnersMemoryInTheirAnswer() throws Exception {
+    aliceSays("conv-21", ALICE_SECRET);
+    aliceSays("conv-21", CONTINUE_QUESTION);
+
+    mockMvc
+        .perform(
+            post("/api/conversations/conv-21/messages")
+                .with(httpBasic("bob", "bob-pass"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"text\":\"" + CONTINUE_QUESTION + "\"}"))
+        .andExpect(content().string(not(containsString(ALICE_ANSWER))));
   }
 
   private void aliceSays(String conversationId, String text) throws Exception {

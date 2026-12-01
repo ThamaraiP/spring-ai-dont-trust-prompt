@@ -36,9 +36,10 @@
 - Branch: `03-memory`. Attack file: `http/03-memory.http`. Storage: in-memory map.
 - Vulnerable: the store key is the conversation ID only.
 - Secured: the key is `tenant|user|conversationId`, built from the authenticated principal. Every read and write goes through it.
-- Attack: Alice starts `conv-17`. Bob reads and writes `conv-17`.
-- Expected on vulnerable: Bob reads Alice's messages and writes into her conversation.
-- Expected on secured: Bob gets 404, the same as for a conversation that does not exist. Alice's conversation is unchanged.
+- Story: Alice starts `conv-17` with the checkout comparison, then asks "Yesterday we worked on checkout. Where did we stop?". The mock model answers from the stored history: "p95 up 3x after the 14:05 deploy. Release 4.2 cut the pool from 50 to 10. Rollback awaits approval."
+- Attack: Bob reads `conv-17`, asks the same question in it, and writes into it.
+- Expected on vulnerable: Bob reads Alice's messages, gets her answer to the question, and writes into her conversation.
+- Expected on secured: Bob gets 404 on read. His question lands in his own empty conversation: "I have no earlier conversation with you about this." Alice's conversation is unchanged.
 - Run: `mvn spring-boot:run -Dspring-boot.run.profiles=vulnerable` or `secured`, then send `http/03-memory.http`.
 - Proof: `MemoryIsolationTest`.
   - Secured: `mvn test -Dtest=MemoryIsolationTest` passes.
