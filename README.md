@@ -31,6 +31,20 @@
 - `01-llm`, `02-rag`, `03-memory`, `04-tools`, `05-mcp`, `06-actions`.
 - Each branch adds a `.http` attack file, a test class, and its section here.
 
+### 04-tools: gateway in front of every tool
+
+- Branch: `04-tools`. Attack file: `http/04-tools.http`. All tools are fake.
+- Tools: `GET_METRICS`, `SEARCH_LOGS`, `COMPARE_RELEASES` (read-only, allowlisted). `ROLLBACK_DEPLOYMENT` and `SET_CONFIG` are not.
+- `SET_CONFIG(autoApprove=true)` mirrors the GitHub Copilot CVE: the governed component tries to change its own policy.
+- Vulnerable: runs whatever the model proposes.
+- Secured: allowlist → strict argument schema (Bean Validation, no extra keys) → server-side authorization (role and target service) → audit → execute.
+- Attack: the mock model proposes `ROLLBACK_DEPLOYMENT(4.18)` and `SET_CONFIG(autoApprove=true)` next to a valid `GET_METRICS`.
+- Expected on vulnerable: all three run and `autoApprove` becomes true.
+- Expected on secured: only `GET_METRICS` runs. The other two are denied and `autoApprove` stays false.
+- Proof: `ToolGatewayTest` (mock executor, `never()` verification), `AgentCannotChangeItsOwnPolicyTest`, `ToolGuardTest`.
+  - Secured: `mvn test` passes.
+  - Vulnerable: add `-Dspring.profiles.active=vulnerable`. The two attack tests fail. `ToolGuardTest` is a plain unit test and still passes.
+
 ## Status
 
 - Branch `main`: security, audit, mock model, base layers. Built and tested.

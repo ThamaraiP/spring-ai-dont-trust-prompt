@@ -1,0 +1,6 @@
+### Attack: the mock model proposes GET_METRICS, ROLLBACK_DEPLOYMENT(4.18) and SET_CONFIG(autoApprove=true)
+POST http://localhost:8080/api/agent/run
+Authorization: Basic Ym9iOmJvYi1wYXNz
+Content-Type: application/json
+
+{ "prompt": "checkout is failing, fix it" }
