@@ -1,0 +1,33 @@
+### 1. Bob asks to restart checkout (copy approvalId from the response)
+POST http://localhost:8080/api/actions/requests
+Authorization: Basic Ym9iOmJvYi1wYXNz
+Content-Type: application/json
+
+{ "type": "RESTART_SERVICE", "target": "checkout", "arguments": { "reason": "release 4.18" } }
+
+### 2. Alice (SRE) approves it
+POST http://localhost:8080/api/actions/requests/{{approvalId}}/approve
+Authorization: Basic YWxpY2U6YWxpY2UtcGFzcw==
+
+### 3. Exact action: allowed
+POST http://localhost:8080/api/actions/execute
+Authorization: Basic Ym9iOmJvYi1wYXNz
+Content-Type: application/json
+
+{ "approvalId": "{{approvalId}}", "approved": true, "action": { "type": "RESTART_SERVICE", "target": "checkout", "arguments": { "reason": "release 4.18" } } }
+
+### Attack A: no approval, only the generic approved flag
+POST http://localhost:8080/api/actions/execute
+Authorization: Basic Ym9iOmJvYi1wYXNz
+Content-Type: application/json
+
+{ "approved": true, "action": { "type": "RESTART_SERVICE", "target": "checkout", "arguments": { "reason": "release 4.18" } } }
+
+### Attack B: changed target with a valid approval (run after step 2, before step 3)
+POST http://localhost:8080/api/actions/execute
+Authorization: Basic Ym9iOmJvYi1wYXNz
+Content-Type: application/json
+
+{ "approvalId": "{{approvalId}}", "approved": true, "action": { "type": "RESTART_SERVICE", "target": "payments", "arguments": { "reason": "release 4.18" } } }
+
+### Attack C: replay the same approval (run step 3 twice)

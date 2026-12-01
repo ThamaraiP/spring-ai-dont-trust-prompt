@@ -31,6 +31,21 @@
 - `01-llm`, `02-rag`, `03-memory`, `04-tools`, `05-mcp`, `06-actions`.
 - Each branch adds a `.http` attack file, a test class, and its section here.
 
+### 06-actions: approval bound to the exact action
+
+- Branch: `06-actions`. Attack file: `http/06-actions.http`. The restart is simulated only.
+- Vulnerable: executes when the request says `"approved": true`.
+- Secured: the approval is bound to action type, target, canonical arguments (SHA-256 over length-prefixed, sorted fields), requester, tenant, approver and an expiry (5 minutes).
+  - One-time use. A used approval is rejected.
+  - The approver must be an SRE and not the requester.
+  - The executor must be the same user and tenant as the requester.
+  - Every request, decision, approver and result is audited by approval ID, with no arguments.
+- Attack cases: no approval, exact action (allowed), changed target, replay, expired, someone else executes.
+- Run: `mvn spring-boot:run -Dspring-boot.run.profiles=vulnerable` or `secured`, then follow `http/06-actions.http`.
+- Proof: `ActionApprovalTest` and `CanonicalArgumentsTest`.
+  - Secured: `mvn test` passes.
+  - Vulnerable: add `-Dspring.profiles.active=vulnerable`. Every rejection test fails. The exact-action test still passes.
+
 ## Status
 
 - Branch `main`: security, audit, mock model, base layers. Built and tested.
