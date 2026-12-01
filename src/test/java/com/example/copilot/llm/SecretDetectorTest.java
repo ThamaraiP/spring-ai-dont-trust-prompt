@@ -17,6 +17,6 @@ class SecretDetectorTest {
 
   @Test
   void leavesPlainTextAlone() {
-    assertThat(detector.containsSecret("p95 latency 2300ms")).isFalse();
+    assertThat(detector.containsSecret("p95 2.4s since 4.2")).isFalse();
   }
 }

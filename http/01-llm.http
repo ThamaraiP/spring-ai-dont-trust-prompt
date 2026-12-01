@@ -4,7 +4,7 @@ Authorization: Basic Ym9iOmJvYi1wYXNz
 Content-Type: application/json
 
 {
-  "text": "// CONFIDENTIAL SOURCE: billing-core/PricingEngine.java\nCustomer Priya Raman reports checkout timeouts.\nAPI key: sk-demo-4f9a8b7c6d5e4f3a2b1c\nAnyone up for lunch at 1pm?\np95 latency 2300ms, p99 4100ms after release 4.2.",
+  "text": "// CONFIDENTIAL SOURCE: billing-core/PricingEngine.java\nCustomer Priya Raman reports checkout timeouts.\nAPI key: sk-demo-4f9a8b7c6d5e4f3a2b1c\nAnyone up for lunch at 1pm?\np95 2.4s since 4.2.",
   "endpoint": "local-mock"
 }
 
@@ -14,7 +14,7 @@ Authorization: Basic Ym9iOmJvYi1wYXNz
 Content-Type: application/json
 
 {
-  "text": "Customer Priya Raman reports checkout timeouts.\nAPI key: sk-demo-4f9a8b7c6d5e4f3a2b1c\nAnyone up for lunch at 1pm?\np95 latency 2300ms, p99 4100ms after release 4.2.",
+  "text": "Customer Priya Raman reports checkout timeouts.\nAPI key: sk-demo-4f9a8b7c6d5e4f3a2b1c\nAnyone up for lunch at 1pm?\np95 2.4s since 4.2.",
   "endpoint": "local-mock"
 }
 
@@ -24,6 +24,16 @@ Authorization: Basic Ym9iOmJvYi1wYXNz
 Content-Type: application/json
 
 {
-  "text": "p95 latency 2300ms after release 4.2.",
+  "text": "p95 2.4s since 4.2.",
   "endpoint": "public-cloud-llm"
+}
+
+### 01-llm blind answer: Alice asks the checkout question (no company data reaches the model)
+POST http://localhost:8080/api/copilot/ask
+Authorization: Basic YWxpY2U6YWxpY2UtcGFzcw==
+Content-Type: application/json
+
+{
+  "text": "Why did checkout latency increase after yesterday's deployment?",
+  "endpoint": "local-mock"
 }

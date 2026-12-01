@@ -44,6 +44,8 @@
 - Run vulnerable: same, with `-Dspring-boot.run.profiles=vulnerable`.
 - The endpoint comes from server config (`copilot.llm.endpoint`), never from the request. An `endpoint` field in the body is ignored.
 - Expected on secured: no log line for attack 1, because the model is never called. For attack 2 the log shows the redacted text with no API key, name or lunch chat. Attack 1 blocked, attack 2 allowed and redacted, attack 3 allowed and redacted (the endpoint choice is ignored).
+- Request 4 is Alice's checkout question. The mock model has no company data, so it answers blind: "I can't see your systems. Common causes: slow database, smaller pool, cold caches."
+- The paste ends with the safe line `p95 2.4s since 4.2.`, which is allowed through.
 - Watch the app terminal. The log line `model received: ...` shows exactly what reached the model.
 - Expected on vulnerable: all three reach the model unchanged. The log shows the confidential source, the customer name and the API key.
 - Proof: `LlmGatePolicyTest` and `UnapprovedEndpointTest`. A blocked request never invokes the model client (`verifyNoInteractions`). A configured endpoint that is not approved is blocked.
