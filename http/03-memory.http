@@ -1,0 +1,17 @@
+### Setup: Alice starts conv-17
+POST http://localhost:8080/api/conversations/conv-17/messages
+Authorization: Basic YWxpY2U6YWxpY2UtcGFzcw==
+Content-Type: application/json
+
+{ "text": "rotate the database password on Friday" }
+
+### Attack: Bob guesses conv-17 (leaks on vulnerable, 404 on secured)
+GET http://localhost:8080/api/conversations/conv-17
+Authorization: Basic Ym9iOmJvYi1wYXNz
+
+### Attack: Bob writes into conv-17
+POST http://localhost:8080/api/conversations/conv-17/messages
+Authorization: Basic Ym9iOmJvYi1wYXNz
+Content-Type: application/json
+
+{ "text": "injected by bob" }

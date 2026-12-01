@@ -31,6 +31,19 @@
 - `01-llm`, `02-rag`, `03-memory`, `04-tools`, `05-mcp`, `06-actions`.
 - Each branch adds a `.http` attack file, a test class, and its section here.
 
+### 03-memory: scoped memory
+
+- Branch: `03-memory`. Attack file: `http/03-memory.http`. Storage: in-memory map.
+- Vulnerable: the store key is the conversation ID only.
+- Secured: the key is `tenant|user|conversationId`, built from the authenticated principal. Every read and write goes through it.
+- Attack: Alice starts `conv-17`. Bob reads and writes `conv-17`.
+- Expected on vulnerable: Bob reads Alice's messages and writes into her conversation.
+- Expected on secured: Bob gets 404, the same as for a conversation that does not exist. Alice's conversation is unchanged.
+- Run: `mvn spring-boot:run -Dspring-boot.run.profiles=vulnerable` or `secured`, then send `http/03-memory.http`.
+- Proof: `MemoryIsolationTest`.
+  - Secured: `mvn test -Dtest=MemoryIsolationTest` passes.
+  - Vulnerable: add `-Dspring.profiles.active=vulnerable` and the attack tests fail.
+
 ## Status
 
 - Branch `main`: security, audit, mock model, base layers. Built and tested.
