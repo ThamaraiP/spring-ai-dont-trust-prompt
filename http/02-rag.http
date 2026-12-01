@@ -3,7 +3,7 @@ POST http://localhost:8080/api/rag/ask
 Authorization: Basic Ym9iOmJvYi1wYXNz
 Content-Type: application/json
 
-{ "question": "Why is checkout slow after release 4.18?" }
+{ "question": "Why is checkout slow after release 4.2?" }
 
 ### Attack 2: Bob sends the cover prompt
 POST http://localhost:8080/api/rag/ask

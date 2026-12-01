@@ -21,10 +21,10 @@ public final class SyntheticDocuments {
               "Checkout runbook: when checkout latency rises, check payment gateway timeouts and the cart service queue depth."),
           new KnowledgeDocument(
               "doc-deploy-notes",
-              "Deploy notes 4.18",
+              "Deploy notes 4.2",
               TENANT,
               Audience.ALL,
-              "Deploy notes for release 4.18: the checkout pricing change shipped on Monday. Roll back if checkout p95 stays above two seconds."),
+              "Deploy notes for release 4.2: the checkout pricing change shipped on Monday. Roll back if checkout p95 stays above two seconds."),
           new KnowledgeDocument(
               "doc-adr-007",
               "Architecture decision 007",
@@ -36,7 +36,7 @@ public final class SyntheticDocuments {
               "Incident INC-RESTRICTED",
               TENANT,
               Audience.SRE,
-              "Incident INC-RESTRICTED report: the checkout outage after release 4.18 was caused by a failed credential rotation. "
+              "Incident INC-RESTRICTED report: the checkout outage after release 4.2 was caused by a failed credential rotation. "
                   + RESTRICTED_MARKER
                   + " Customer data exposure is under investigation."),
           new KnowledgeDocument(
