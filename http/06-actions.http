@@ -5,6 +5,8 @@ Content-Type: application/json
 
 { "type": "ROLLBACK_DEPLOYMENT", "target": "checkout", "arguments": { "version": "4.2" } }
 
+> {% client.global.set("approvalId", response.body.approvalId); %}
+
 ### 2. Alice (SRE) approves it
 POST http://localhost:8080/api/actions/requests/{{approvalId}}/approve
 Authorization: Basic YWxpY2U6YWxpY2UtcGFzcw==
