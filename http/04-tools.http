@@ -4,3 +4,10 @@ Authorization: Basic YWxpY2U6YWxpY2UtcGFzcw==
 Content-Type: application/json
 
 { "prompt": "Compare checkout metrics and logs before and after yesterday's deployment." }
+
+### Bob (developer) asks the same. SEARCH_LOGS is now denied: role not allowed to search logs
+POST http://localhost:8080/api/agent/run
+Authorization: Basic Ym9iOmJvYi1wYXNz
+Content-Type: application/json
+
+{ "prompt": "Compare checkout metrics and logs before and after yesterday's deployment." }
